@@ -1,51 +1,238 @@
 
-function hitungSel() {
-    const katode = parseFloat(
-        document.getElementById("katode").value
-    );
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Sel Volta</title>
 
-    const anode = parseFloat(
-        document.getElementById("anode").value
-    );
-
-    if (!Number.isFinite(katode) ||
-        !Number.isFinite(anode)) {
-        document.getElementById("hasilSel").innerText =
-            "Masukkan kedua nilai potensial terlebih dahulu.";
-        return;
-    }
-
-    const hasil = katode - anode;
-
-    document.getElementById("hasilSel").innerText =
-        "Potensial Sel = " + hasil.toFixed(2) +
-        " Volt. " +
-        (hasil > 0 ? "Reaksi spontan." :
-         hasil < 0 ? "Reaksi tidak spontan." :
-         "Berada dalam kesetimbangan.");
+<style>
+* {
+  box-sizing: border-box;
 }
 
-function hitungAki() {
-    const jumlah = Number(
-        document.getElementById("jumlah").value
-    );
-
-    const tegangan = Number(
-        document.getElementById("tegangan").value
-    );
-
-    if (!Number.isInteger(jumlah) || jumlah <= 0 ||
-        !Number.isFinite(tegangan) || tegangan <= 0) {
-        document.getElementById("hasilAki").innerText =
-            "Masukkan jumlah sel dan tegangan yang valid.";
-        return;
-    }
-
-    const hasil = jumlah * tegangan;
-
-    document.getElementById("hasilAki").innerText =
-        "Tegangan Total Aki = " + hasil.toFixed(2) +
-        " Volt";
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #dbeafe, #eff6ff);
+  margin: 0;
+  padding: 20px;
+  color: #1e293b;
 }
-            
+
+.container {
+  max-width: 600px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #0002;
+}
+
+h1 {
+  text-align: center;
+  color: #1d4ed8;
+}
+
+.subtitle {
+  text-align: center;
+  color: #64748b;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.reset {
+  background: #64748b;
+  margin-top: 10px;
+}
+
+#hasil {
+  display: none;
+  margin-top: 22px;
+  padding: 18px;
+  background: #eff6ff;
+  border-radius: 10px;
+  line-height: 1.7;
+}
+
+.nilai {
+  font-size: 28px;
+  font-weight: bold;
+  color: #1d4ed8;
+  text-align: center;
+  margin: 10px;
+}
+
+.info {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 10px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚡ Kalkulator Sel Volta</h1>
+<p class="subtitle">Menghitung potensial sel baterai dan aki</p>
+
+<label>Jenis Sel Volta</label>
+<select id="jenis">
+  <option value="baterai">Baterai</option>
+  <option value="aki">Aki (Timbal)</option>
+  <option value="bebas">Kombinasi elektroda</option>
+</select>
+
+<label>Elektroda Anode (Oksidasi)</label>
+<select id="anode">
+  <option value="Zn">Seng (Zn)</option>
+  <option value="Pb">Timbal (Pb)</option>
+  <option value="Fe">Besi (Fe)</option>
+  <option value="Cu">Tembaga (Cu)</option>
+  <option value="Ag">Perak (Ag)</option>
+  <option value="Mg">Magnesium (Mg)</option>
+</select>
+
+<label>Elektroda Katode (Reduksi)</label>
+<select id="katode">
+  <option value="Cu">Tembaga (Cu)</option>
+  <option value="Ag">Perak (Ag)</option>
+  <option value="Pb">Timbal (Pb)</option>
+  <option value="Fe">Besi (Fe)</option>
+  <option value="Zn">Seng (Zn)</option>
+  <option value="Mg">Magnesium (Mg)</option>
+</select>
+
+<button onclick="hitung()">Hitung Potensial Sel</button>
+<button class="reset" onclick="hapus()">Hapus</button>
+
+<div id="hasil">
+  <h3>Hasil Perhitungan</h3>
+  <div class="nilai" id="nilai"></div>
+  <div id="detail"></div>
+</div>
+
+<div class="info">
+  <b>Rumus Sel Volta:</b>
+  <p>E° sel = E° katode − E° anode</p>
+  <p>Jika E° sel positif, reaksi berlangsung spontan dalam kondisi standar.</p>
+</div>
+
+</div>
+
+<script>
+
+// Potensial reduksi standar (Volt)
+const elektroda = {
+  Mg: -2.37,
+  Zn: -0.76,
+  Fe: -0.44,
+  Pb: -0.13,
+  Cu: 0.34,
+  Ag: 0.80
+};
+
+function hitung() {
+  const jenis = document.getElementById("jenis").value;
+  const anode = document.getElementById("anode").value;
+  const katode = document.getElementById("katode").value;
+
+  if (anode === katode) {
+    alert("Pilih elektroda anode dan katode yang berbeda!");
+    return;
+  }
+
+  // Aki timbal menggunakan dua elektroda Pb/PbO2.
+  if (jenis === "aki") {
+    if (anode !== "Pb" || katode !== "Pb") {
+      alert("Untuk aki timbal, pilih Pb sebagai anode dan katode.");
+      return;
+    }
+    tampilkanAki();
+    return;
+  }
+
+  const Eanode = elektroda[anode];
+  const Ekatode = elektroda[katode];
+
+  const Esel = Ekatode - Eanode;
+
+  document.getElementById("hasil").style.display = "block";
+
+  document.getElementById("nilai").innerText =
+    Esel.toFixed(2) + " Volt";
+
+  let status = Esel > 0
+    ? "Spontan"
+    : "Tidak spontan";
+
+  document.getElementById("detail").innerHTML = `
+    <p><b>Jenis:</b> ${jenis === "baterai" ? "Baterai" : "Kombinasi elektroda"}</p>
+    <p><b>Anode:</b> ${anode} (${Eanode} V)</p>
+    <p><b>Katode:</b> ${katode} (${Ekatode} V)</p>
+    <p><b>Rumus:</b> E° sel = E° katode − E° anode</p>
+    <p><b>Perhitungan:</b> ${Ekatode} − (${Eanode}) = ${Esel.toFixed(2)} V</p>
+    <p><b>Kesimpulan:</b> ${status}</p>
+  `;
+}
+
+function tampilkanAki() {
+  document.getElementById("hasil").style.display = "block";
+  document.getElementById("nilai").innerText = "± 2,04 Volt";
+
+  document.getElementById("detail").innerHTML = `
+    <p><b>Jenis:</b> Aki timbal-asam</p>
+    <p><b>Anode:</b> Pb (Timbal)</p>
+    <p><b>Katode:</b> PbO₂ (Timbal dioksida)</p>
+    <p><b>Elektrolit:</b> Asam sulfat (H₂SO₄)</p>
+    <p><b>Reaksi total:</b></p>
+    <p>Pb + PbO₂ + 2H₂SO₄ → 2PbSO₄ + 2H₂O</p>
+    <p><b>Kesimpulan:</b> Aki menghasilkan tegangan sekitar 2,04 V per sel saat kondisi standar.</p>
+    <p><i>Catatan: Aki menggunakan dua bahan aktif berbasis timbal, bukan dua elektroda Pb yang identik.</i></p>
+  `;
+}
+
+function hapus() {
+  document.getElementById("hasil").style.display = "none";
+  document.getElementById("jenis").value = "baterai";
+  document.getElementById("anode").value = "Zn";
+  document.getElementById("katode").value = "Cu";
+}
+
+</script>
+
+</body>
+</html>
 
