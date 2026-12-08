@@ -1,95 +1,51 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Sel Volta</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+function hitungSel() {
+    const katode = parseFloat(
+        document.getElementById("katode").value
+    );
 
-<header>
-    <h1>KALKULATOR SEL VOLTA</h1>
-    <p>Memahami prinsip kerja baterai dan aki</p>
-</header>
+    const anode = parseFloat(
+        document.getElementById("anode").value
+    );
 
-<nav>
-    <a href="#beranda">Beranda</a>
-    <a href="#baterai">Baterai</a>
-    <a href="#aki">Aki</a>
-    <a href="#materi">Materi</a>
-</nav>
+    if (!Number.isFinite(katode) ||
+        !Number.isFinite(anode)) {
+        document.getElementById("hasilSel").innerText =
+            "Masukkan kedua nilai potensial terlebih dahulu.";
+        return;
+    }
 
-<section id="beranda">
-    <h2>Sel Volta dalam Kehidupan Sehari-hari</h2>
-    <p>
-        Sel Volta merupakan sel elektrokimia yang mengubah
-        energi kimia menjadi energi listrik melalui reaksi
-        redoks spontan.
-    </p>
-</section>
+    const hasil = katode - anode;
 
-<section id="baterai">
-    <h2>Kalkulator Potensial Sel Volta</h2>
+    document.getElementById("hasilSel").innerText =
+        "Potensial Sel = " + hasil.toFixed(2) +
+        " Volt. " +
+        (hasil > 0 ? "Reaksi spontan." :
+         hasil < 0 ? "Reaksi tidak spontan." :
+         "Berada dalam kesetimbangan.");
+}
 
-    <label>E° Katode (Volt)</label>
-    <input type="number" id="katode" step="any"
-    placeholder="Contoh: 0.34">
+function hitungAki() {
+    const jumlah = Number(
+        document.getElementById("jumlah").value
+    );
 
-    <label>E° Anode (Volt)</label>
-    <input type="number" id="anode" step="any"
-    placeholder="Contoh: -0.76">
+    const tegangan = Number(
+        document.getElementById("tegangan").value
+    );
 
-    <button onclick="hitungSel()">Hitung Potensial</button>
+    if (!Number.isInteger(jumlah) || jumlah <= 0 ||
+        !Number.isFinite(tegangan) || tegangan <= 0) {
+        document.getElementById("hasilAki").innerText =
+            "Masukkan jumlah sel dan tegangan yang valid.";
+        return;
+    }
 
-    <h3 id="hasilSel"></h3>
-</section>
+    const hasil = jumlah * tegangan;
 
-<section id="aki">
-    <h2>Kalkulator Tegangan Aki</h2>
-
-    <label>Jumlah Sel Aki</label>
-    <input type="number" id="jumlah"
-    placeholder="Contoh: 6">
-
-    <label>Tegangan Setiap Sel (Volt)</label>
-    <input type="number" id="tegangan" step="any"
-    placeholder="Contoh: 2">
-
-    <button onclick="hitungAki()">Hitung Tegangan</button>
-
-    <h3 id="hasilAki"></h3>
-</section>
-
-<section id="materi">
-    <h2>Materi Sel Volta</h2>
-
-    <h3>1. Baterai</h3>
-    <p>
-        Baterai mengubah energi kimia menjadi energi listrik
-        melalui reaksi redoks spontan.
-    </p>
-
-    <h3>2. Aki</h3>
-    <p>
-        Aki merupakan sel elektrokimia yang dapat diisi ulang.
-        Aki timbal-asam memiliki tegangan nominal sekitar
-        2 Volt untuk setiap sel.
-    </p>
-
-    <h3>Rumus Potensial Sel</h3>
-    <p>E°sel = E°katode - E°anode</p>
-
-    <h3>Rumus Tegangan Aki</h3>
-    <p>V total = Jumlah sel × Tegangan setiap sel</p>
-</section>
-
-<footer>
-    <p>Proyek Kimia Kelas XII | Sel Volta</p>
-</footer>
-
-<script src="script.js"></script>
-</body>
-</html>
+    document.getElementById("hasilAki").innerText =
+        "Tegangan Total Aki = " + hasil.toFixed(2) +
+        " Volt";
+}
+            
 
